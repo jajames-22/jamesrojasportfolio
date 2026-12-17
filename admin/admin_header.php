@@ -1,4 +1,5 @@
 <?php
+ob_start();
 /**
  * Admin Shared Header & Sidebar (No Login Required)
  */
