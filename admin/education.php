@@ -54,7 +54,7 @@ if (isset($_GET['edit'])) {
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $period = trim($_POST['period'] ?? '');
-    $gridClass = trim($_POST['grid_class'] ?? 'y2011');
+    $gridClass = trim($_POST['grid_class'] ?? 'eduexp-item');
     $contentHtml = trim($_POST['content_html'] ?? '');
     $sortOrder = (int)($_POST['sort_order'] ?? 0);
     $isActive = isset($_POST['is_active']) ? 1 : 0;
@@ -102,16 +102,7 @@ $entries = $db->query("SELECT * FROM education_experience ORDER BY sort_order AS
                 <input type="text" id="period" name="period" class="form-control" placeholder="e.g. 2018-2022, 2025-PRESENT" value="<?= e($editItem['period'] ?? '') ?>" required>
             </div>
 
-            <div class="form-group">
-                <label for="grid_class">Grid Layout Slot</label>
-                <select id="grid_class" name="grid_class" class="form-control">
-                    <option value="y2011" <?= ($editItem['grid_class'] ?? '') === 'y2011' ? 'selected' : '' ?>>Top Left (y2011)</option>
-                    <option value="y2018" <?= ($editItem['grid_class'] ?? '') === 'y2018' ? 'selected' : '' ?>>Bottom Left (y2018)</option>
-                    <option value="y2022" <?= ($editItem['grid_class'] ?? '') === 'y2022' ? 'selected' : '' ?>>Middle Tall Column (y2022)</option>
-                    <option value="y2025" <?= ($editItem['grid_class'] ?? '') === 'y2025' ? 'selected' : '' ?>>Right Tall Column (y2025)</option>
-                </select>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Defines which CSS grid cell this card snaps to.</span>
-            </div>
+            <input type="hidden" name="grid_class" value="<?= e($editItem['grid_class'] ?? 'eduexp-item') ?>">
 
             <div class="form-group">
                 <label for="sort_order">Sort Order Index</label>
@@ -156,7 +147,6 @@ $entries = $db->query("SELECT * FROM education_experience ORDER BY sort_order AS
                 <tr>
                     <th style="width: 60px;">Order</th>
                     <th>Period</th>
-                    <th>Grid Class</th>
                     <th>Content Preview</th>
                     <th>Status</th>
                     <th style="text-align: right;">Actions</th>
@@ -167,7 +157,6 @@ $entries = $db->query("SELECT * FROM education_experience ORDER BY sort_order AS
                     <tr>
                         <td style="text-align: center; font-weight: 600;"><?= $e['sort_order'] ?></td>
                         <td><strong style="color: var(--primary);"><?= e($e['period']) ?></strong></td>
-                        <td><code><?= e($e['grid_class']) ?></code></td>
                         <td style="max-width: 380px;">
                             <div style="background: #141414; padding: 10px 14px; border-radius: 6px; font-size: 0.82rem; border-left: 3px solid var(--primary);">
                                 <?= $e['content_html'] ?>

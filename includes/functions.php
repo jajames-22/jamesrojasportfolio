@@ -45,18 +45,28 @@ function getFlash($key) {
 
 /**
  * Handle secure image upload
- * Returns relative path from project root (e.g. "assets/uploads/filename.png") or false
+ * Returns relative path from project root (e.g. "assets/uploads/filename.png"),
+ * or a base64 data URI when the filesystem is read-only (e.g. Vercel serverless),
+ * or false on invalid file / upload error.
  */
 function uploadImage($file, $targetSubfolder = 'assets/uploads/') {
-    if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
+    if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK || empty($file['tmp_name'])) {
         return false;
     }
 
-    $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'];
+    $mimeMap = [
+        'jpg'  => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png'  => 'image/png',
+        'gif'  => 'image/gif',
+        'svg'  => 'image/svg+xml',
+        'webp' => 'image/webp',
+    ];
+
     $fileInfo = pathinfo($file['name']);
     $extension = strtolower($fileInfo['extension'] ?? '');
 
-    if (!in_array($extension, $allowedExtensions)) {
+    if (!isset($mimeMap[$extension])) {
         return false;
     }
 
@@ -65,19 +75,57 @@ function uploadImage($file, $targetSubfolder = 'assets/uploads/') {
     $uploadDir = $projectRoot . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $targetSubfolder);
 
     if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
+        @mkdir($uploadDir, 0777, true);
     }
 
-    // Generate unique filename
-    $baseName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $fileInfo['filename']);
-    $newFileName = $baseName . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $extension;
-    $destination = $uploadDir . DIRECTORY_SEPARATOR . $newFileName;
+    if (is_dir($uploadDir) && is_writable($uploadDir)) {
+        // Generate unique filename
+        $baseName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $fileInfo['filename']);
+        $newFileName = $baseName . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $extension;
+        $destination = $uploadDir . DIRECTORY_SEPARATOR . $newFileName;
 
-    if (move_uploaded_file($file['tmp_name'], $destination)) {
-        return rtrim($targetSubfolder, '/\\') . '/' . $newFileName;
+        if (@move_uploaded_file($file['tmp_name'], $destination)) {
+            return rtrim($targetSubfolder, '/\\') . '/' . $newFileName;
+        }
+    }
+
+    // Fallback for read-only serverless filesystems (e.g. Vercel): store as data URI
+    $rawData = @file_get_contents($file['tmp_name']);
+    if ($rawData !== false && $rawData !== '') {
+        return 'data:' . $mimeMap[$extension] . ';base64,' . base64_encode($rawData);
     }
 
     return false;
+}
+
+/**
+ * Resolve an asset path or data/external URL for <img src="...">
+ */
+function assetUrl($path, $prefix = '') {
+    $path = (string)$path;
+    if ($path === '') {
+        return '';
+    }
+    if (preg_match('#^(data:|https?://|/)#i', $path)) {
+        return $path;
+    }
+    return $prefix . $path;
+}
+
+/**
+ * Ensure a table column can hold long values (e.g. base64 data URIs)
+ */
+function ensureTextColumn($db, $table, $column) {
+    try {
+        $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'pgsql') {
+            $db->exec("ALTER TABLE {$table} ALTER COLUMN {$column} TYPE TEXT");
+        } else {
+            $db->exec("ALTER TABLE {$table} MODIFY COLUMN {$column} LONGTEXT NOT NULL");
+        }
+    } catch (Exception $e) {
+        // Ignore if already wide enough or permissions disallow ALTER
+    }
 }
 
 /**

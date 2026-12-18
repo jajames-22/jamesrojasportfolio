@@ -13,7 +13,7 @@ $projects = $projStmt->fetchAll();
             <?php foreach ($projects as $project): ?>
                 <div class="project-card">
                     <div class="image-container">
-                        <img src="<?= e($project['image']) ?>" alt="<?= e($project['title']) ?>" class="project-image">
+                        <img src="<?= e(assetUrl($project['image'])) ?>" alt="<?= e($project['title']) ?>" class="project-image">
                     </div>
                     <p class="project-title"><?= e($project['title']) ?></p>
                     <p class="project-description"><?= e($project['description']) ?></p>

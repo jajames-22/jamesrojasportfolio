@@ -123,7 +123,7 @@ CREATE TABLE projects (
   id SERIAL PRIMARY KEY,
   title VARCHAR(100) NOT NULL,
   description TEXT NOT NULL,
-  image VARCHAR(255) NOT NULL,
+  image TEXT NOT NULL,
   link VARCHAR(255) DEFAULT '#',
   link_text VARCHAR(50) DEFAULT 'View Project ➜',
   sort_order INT NOT NULL DEFAULT 0,

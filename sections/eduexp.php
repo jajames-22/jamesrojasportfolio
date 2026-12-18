@@ -10,7 +10,7 @@ $timelineItems = $eduexpStmt->fetchAll();
     <h3>Education and Experience</h3>
     <div class="eduexp-container">
         <?php foreach ($timelineItems as $item): ?>
-            <div class="<?= e($item['grid_class']) ?>">
+            <div class="eduexp-item">
                 <h4><?= e($item['period']) ?></h4>
                 <?= $item['content_html'] ?>
             </div>

@@ -66,7 +66,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $uploaded = uploadImage($_FILES['project_image_file'], 'assets/projects/');
         if ($uploaded) {
             $imagePath = $uploaded;
+        } else {
+            setFlash('admin', 'Image upload failed. Please choose a valid JPG, PNG, GIF, SVG, or WebP image.', 'error');
+            $redirect = !empty($_POST['project_id']) ? 'projects.php?edit=' . (int)$_POST['project_id'] : 'projects.php';
+            header("Location: " . $redirect);
+            exit;
         }
+    }
+
+    if (strlen($imagePath) > 250) {
+        ensureTextColumn($db, 'projects', 'image');
     }
 
     if (!empty($_POST['project_id'])) {
@@ -139,10 +148,10 @@ $projects = $db->query("SELECT * FROM projects ORDER BY sort_order ASC")->fetchA
 
                 <div class="file-preview">
                     <?php if (!empty($editItem['image'])): ?>
-                        <img src="../<?= e($editItem['image']) ?>" alt="Preview" class="preview-thumb" onerror="this.src='../assets/projects/project 1.png'">
+                        <img src="<?= e(assetUrl($editItem['image'], '../')) ?>" alt="Preview" class="preview-thumb" onerror="this.src='../assets/projects/project 1.png'">
                     <?php endif; ?>
                     <span style="font-size: 0.85rem; color: var(--text-secondary);">
-                        Current file path: <code><?= e($editItem['image'] ?? 'Upload an image') ?></code>
+                        Current file path: <code><?= !empty($editItem['image']) && strpos($editItem['image'], 'data:') === 0 ? 'Uploaded image (embedded)' : e($editItem['image'] ?? 'Upload an image') ?></code>
                     </span>
                 </div>
             </div>
@@ -187,7 +196,7 @@ $projects = $db->query("SELECT * FROM projects ORDER BY sort_order ASC")->fetchA
                     <tr>
                         <td style="text-align: center; font-weight: 600;"><?= $p['sort_order'] ?></td>
                         <td>
-                            <img src="../<?= e($p['image']) ?>" alt="<?= e($p['title']) ?>" style="width: 70px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
+                            <img src="<?= e(assetUrl($p['image'], '../')) ?>" alt="<?= e($p['title']) ?>" style="width: 70px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
                         </td>
                         <td>
                             <strong style="font-size: 1rem; color: #fff;"><?= e($p['title']) ?></strong>
