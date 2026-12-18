@@ -226,6 +226,10 @@ switch ($resource) {
 
             if (empty($title)) sendError('Field "title" is required');
 
+            if (strlen($image) > 250) {
+                ensureTextColumn($db, 'projects', 'image');
+            }
+
             $stmt = $db->prepare("INSERT INTO projects (title, description, image, link, link_text, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)");
             $stmt->execute([$title, $description, $image, $link, $linkText, $sortOrder, $isActive]);
             $newId = getLastInsertId('projects');
@@ -246,6 +250,10 @@ switch ($resource) {
             $linkText = isset($requestData['link_text']) ? trim($requestData['link_text']) : $existing['link_text'];
             $sortOrder = isset($requestData['sort_order']) ? (int)$requestData['sort_order'] : $existing['sort_order'];
             $isActive = isset($requestData['is_active']) ? (int)$requestData['is_active'] : $existing['is_active'];
+
+            if (strlen($image) > 250) {
+                ensureTextColumn($db, 'projects', 'image');
+            }
 
             $upd = $db->prepare("UPDATE projects SET title = ?, description = ?, image = ?, link = ?, link_text = ?, sort_order = ?, is_active = ? WHERE id = ?");
             $upd->execute([$title, $description, $image, $link, $linkText, $sortOrder, $isActive, $id]);
@@ -336,7 +344,7 @@ switch ($resource) {
             }
         } elseif ($method === 'POST') {
             $period = trim($requestData['period'] ?? '');
-            $gridClass = trim($requestData['grid_class'] ?? 'y2011');
+            $gridClass = trim($requestData['grid_class'] ?? 'eduexp-item');
             $contentHtml = trim($requestData['content_html'] ?? '');
             $sortOrder = isset($requestData['sort_order']) ? (int)$requestData['sort_order'] : 0;
             $isActive = isset($requestData['is_active']) ? (int)$requestData['is_active'] : 1;

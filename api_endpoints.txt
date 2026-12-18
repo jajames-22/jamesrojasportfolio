@@ -1,0 +1,147 @@
+========================================================================
+DYNAMIC PORTFOLIO REST API - ENDPOINTS & METHODS REFERENCE
+========================================================================
+
+Base URL (Local XAMPP):  http://localhost/jamesrojasportfolio-1/api.php
+Base URL (Vercel):       https://<your-domain>/api.php
+
+Notes:
+- All endpoints support both query-string format (?resource=...&id=...)
+  and PATH_INFO format (/api.php/<resource>/<id>).
+- Method overrides are supported via header `X-HTTP-Method-Override` or
+  POST body field `_method` (e.g., `_method=PUT` or `_method=DELETE`).
+- Payloads support `application/json`, `multipart/form-data`, and
+  `application/x-www-form-urlencoded`.
+
+------------------------------------------------------------------------
+1. FULL PORTFOLIO BUNDLE (Read-Only)
+------------------------------------------------------------------------
+GET    /api.php
+GET    /api.php?resource=all
+GET    /api.php?resource=portfolio
+GET    /api.php/portfolio
+       -> Returns active settings, sections, skills, projects,
+          testimonials, education_experience, and social_links.
+
+------------------------------------------------------------------------
+2. SKILLS (My Advantages)
+------------------------------------------------------------------------
+GET    /api.php?resource=skills
+GET    /api.php?resource=skills&active=1
+GET    /api.php/skills
+GET    /api.php?resource=skills&id=1
+GET    /api.php/skills/1
+POST   /api.php?resource=skills
+       Body (JSON): { "name": "React", "percentage": 85, "icon": "assets/advantages logo/hcj.png", "sort_order": 1, "is_active": 1 }
+PUT    /api.php?resource=skills&id=1
+PATCH  /api.php?resource=skills&id=1
+PUT    /api.php/skills/1
+       Body (JSON): { "name": "React", "percentage": 90 }
+DELETE /api.php?resource=skills&id=1
+DELETE /api.php/skills/1
+
+------------------------------------------------------------------------
+3. FEATURED PROJECTS
+------------------------------------------------------------------------
+GET    /api.php?resource=projects
+GET    /api.php?resource=projects&active=1
+GET    /api.php/projects
+GET    /api.php?resource=projects&id=1
+GET    /api.php/projects/1
+POST   /api.php?resource=projects
+       Body (JSON): { "title": "My App", "description": "Short summary", "image": "assets/projects/project 1.png", "link": "https://example.com", "link_text": "View Project ➜", "sort_order": 1, "is_active": 1 }
+PUT    /api.php?resource=projects&id=1
+PATCH  /api.php?resource=projects&id=1
+PUT    /api.php/projects/1
+       Body (JSON): { "title": "Updated App", "image": "data:image/png;base64,..." }
+DELETE /api.php?resource=projects&id=1
+DELETE /api.php/projects/1
+
+------------------------------------------------------------------------
+4. TESTIMONIALS
+------------------------------------------------------------------------
+GET    /api.php?resource=testimonials
+GET    /api.php?resource=testimonials&active=1
+GET    /api.php/testimonials
+GET    /api.php?resource=testimonials&id=1
+GET    /api.php/testimonials/1
+POST   /api.php?resource=testimonials
+       Body (JSON): { "quote": "Great developer!", "author": "Jane Doe", "role": "Client", "sort_order": 1, "is_active": 1 }
+PUT    /api.php?resource=testimonials&id=1
+PATCH  /api.php?resource=testimonials&id=1
+PUT    /api.php/testimonials/1
+DELETE /api.php?resource=testimonials&id=1
+DELETE /api.php/testimonials/1
+
+------------------------------------------------------------------------
+5. EDUCATION & EXPERIENCE
+------------------------------------------------------------------------
+GET    /api.php?resource=education
+GET    /api.php?resource=eduexp
+GET    /api.php/education
+GET    /api.php?resource=education&id=1
+GET    /api.php/education/1
+POST   /api.php?resource=education
+       Body (JSON): { "period": "2025-PRESENT", "content_html": "<p class=\"top\">COLLEGE</p><p class=\"main\">WMSU</p>", "sort_order": 4, "is_active": 1 }
+PUT    /api.php?resource=education&id=1
+PATCH  /api.php?resource=education&id=1
+PUT    /api.php/education/1
+DELETE /api.php?resource=education&id=1
+DELETE /api.php/education/1
+
+------------------------------------------------------------------------
+6. SOCIAL LINKS
+------------------------------------------------------------------------
+GET    /api.php?resource=social
+GET    /api.php?resource=social_links
+GET    /api.php/social
+GET    /api.php?resource=social&id=1
+GET    /api.php/social/1
+POST   /api.php?resource=social
+       Body (JSON): { "platform": "GitHub", "url": "https://github.com/username", "icon": "assets/Icons/Github.png", "sort_order": 1, "is_active": 1 }
+PUT    /api.php?resource=social&id=1
+PATCH  /api.php?resource=social&id=1
+PUT    /api.php/social/1
+DELETE /api.php?resource=social&id=1
+DELETE /api.php/social/1
+
+------------------------------------------------------------------------
+7. PORTFOLIO SECTIONS (Arrange & Toggle Visibility)
+------------------------------------------------------------------------
+GET    /api.php?resource=sections
+GET    /api.php/sections
+PUT    /api.php?resource=sections&id=1
+PATCH  /api.php?resource=sections&id=1
+PUT    /api.php/sections/1
+       Body (JSON): { "title": "Featured Projects", "sort_order": 3, "is_active": 1 }
+PUT    /api.php?resource=sections&action=reorder
+PATCH  /api.php?resource=sections&action=reorder
+       Body (JSON): { "sections": ["hero", "skills", "eduexp", "projects", "testimonials", "contact"] }
+
+------------------------------------------------------------------------
+8. SITE SETTINGS (Profile, Hero, About, Footer)
+------------------------------------------------------------------------
+GET    /api.php?resource=settings
+GET    /api.php/settings
+GET    /api.php?resource=settings&key=hero_name
+POST   /api.php?resource=settings
+PUT    /api.php?resource=settings
+PATCH  /api.php?resource=settings
+       Body (JSON - single): { "key": "hero_name", "value": "James Rojas" }
+       Body (JSON - bulk):   { "hero_name": "James Rojas", "about_bio": "..." }
+
+------------------------------------------------------------------------
+9. CONTACT MESSAGES
+------------------------------------------------------------------------
+GET    /api.php?resource=messages
+GET    /api.php/messages
+GET    /api.php?resource=messages&id=1
+GET    /api.php/messages/1
+POST   /api.php?resource=messages
+       Body (JSON): { "name": "John", "email": "john@example.com", "message": "Hello!" }
+PATCH  /api.php?resource=messages&id=1
+PUT    /api.php?resource=messages&id=1
+       Body (JSON): { "is_read": 1 }
+DELETE /api.php?resource=messages&id=1
+DELETE /api.php/messages/1
+
